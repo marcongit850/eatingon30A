@@ -2646,6 +2646,43 @@
     "image": "/images/restaurants/hurricane-oyster-bar-grayton-beach/01.jpg"
   },
   {
+    "slug": "indaco-alys-beach",
+    "name": "Indaco",
+    "area": "Alys Beach",
+    "areaSlug": "alys-beach",
+    "meals": [
+      "Brunch",
+      "Lunch",
+      "Dinner"
+    ],
+    "cuisines": [
+      "Italian"
+    ],
+    "foods": [
+      "Pasta",
+      "Pizza",
+      "Wine"
+    ],
+    "price": "",
+    "lat": 30.2848234,
+    "lng": -86.027957,
+    "address": "40 Mark Twain Lane Suite 101, Alys Beach, FL 32461, USA",
+    "phone": "(850) 641-0225",
+    "search": "indaco alys beach  alys beach italian brunch lunch dinner pasta pizza wine restaurant indaco serves wood-fired pizza, hand-crafted pasta, and shared plates in alys beach town center. the indigo road restaurant opened july 2, 2026. reservations are on opentable. indaco alys beach italian wood-fired pizza pasta town center indigo road ",
+    "label": "Alys Beach",
+    "outdoor": false,
+    "waterfront": false,
+    "bar": false,
+    "kids": false,
+    "music": false,
+    "reservations": true,
+    "groups": false,
+    "happyFood": false,
+    "happyDrinks": true,
+    "laurensFavorite": false,
+    "image": "/images/restaurants/indaco-alys-beach/01.jpg"
+  },
+  {
     "slug": "johnny-mctighes-irish-pub-dune-allen-beach",
     "name": "Johnny McTighe\u2019s Irish Pub",
     "area": "Blue Mountain Beach",
