@@ -34,8 +34,8 @@ def check(condition: bool, message: str) -> None:
 
 
 shown = build.published_restaurants()
-check(len(source) == 155, f"full CSV should stay at 155 published rows, got {len(source)}")
-check(len(restaurants) == len(shown) == 155, "public json should include every published restaurant")
+check(len(source) == 156, f"full CSV should stay at 156 published rows, got {len(source)}")
+check(len(restaurants) == len(shown) == 156, "public json should include every published restaurant")
 detail_pages = list((ROOT / "restaurants").glob("*/index.html"))
 check(len(detail_pages) == len(restaurants), f"generated {len(detail_pages)} detail pages for {len(restaurants)} rows")
 check("not on the site yet" not in home and "Design preview" not in home, "homepage should not say the catalog is still a sample")
@@ -388,7 +388,7 @@ expected_monograms = [
     "pizza-by-the-sea-seacrest",
 ]
 check(sorted(missing_photos) == expected_monograms, f"listings without a photo should keep a monogram, got {missing_photos}")
-check(len(photos) == 142, f"expected 142 restaurant photos, got {len(photos)}")
+check(len(photos) == 143, f"expected 143 restaurant photos, got {len(photos)}")
 laco = full_by_slug["laco-seacrest"]
 laco_page = (ROOT / "restaurants" / "laco-seacrest" / "index.html").read_text(encoding="utf-8")
 laco_canonical = f"{build.ORIGIN}/restaurants/laco-seacrest/"
@@ -783,8 +783,8 @@ check(
     len(town_count) == 2 and "white-space: nowrap" in town_count[1][:500],
     "town restaurant counts should stay on one line",
 )
-check("8 Restaurants" in areas_index and "8 places" not in areas_index, "town cards should count Restaurants")
-check("8 Restaurants" in home and re.search(r"\bplaces\b", home) is None, "homepage town counts should say Restaurants")
+check("9 Restaurants" in areas_index and "8 places" not in areas_index, "town cards should count Restaurants")
+check("9 Restaurants" in home and re.search(r"\bplaces\b", home) is None, "homepage town counts should say Restaurants")
 check(build.restaurant_count_word(1, label=True) == "Restaurant", "a single listing is a Restaurant label")
 check(build.restaurant_count_word(7) == "restaurants", "sentence counts stay lowercase")
 check("1 restaurant on the map" in site_js and "restaurants on the map" in site_js, "map count should say restaurants")
