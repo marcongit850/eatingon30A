@@ -5,6 +5,40 @@
  */
 
 const FILTER_KEYS = ["meal", "area", "cuisine", "q", "outdoor", "kids", "music", "reservations", "groups", "happyfood", "happydrinks", "laurensFavorite", "price", "waterfront", "bar", "happyhour"];
+const PRICE_LEVELS = ["$", "$$", "$$$", "$$$$"];
+
+// Price is the one filter that can be several values at once. A comma list
+// and repeated price params both count. Levels stay in $, $$, $$$, $$$$ order.
+export function normalizePriceList(values) {
+  const found = [];
+  const seen = new Set();
+  const add = (raw) => {
+    for (const piece of String(raw ?? "").split(",")) {
+      const value = piece.trim();
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      found.push(value);
+    }
+  };
+  if (Array.isArray(values)) {
+    for (const value of values) add(value);
+  } else {
+    add(values);
+  }
+  const ordered = [];
+  for (const price of PRICE_LEVELS) {
+    if (seen.has(price)) ordered.push(price);
+  }
+  for (const value of found) {
+    if (!PRICE_LEVELS.includes(value)) ordered.push(value);
+  }
+  return ordered.join(",");
+}
+
+function readPriceParam(params) {
+  if (params && typeof params.getAll === "function") return normalizePriceList(params.getAll("price"));
+  return normalizePriceList(params && params.get ? params.get("price") : "");
+}
 
 export function filtersFromParams(params) {
   const read = (key) => (params.get(key) || "").trim();
@@ -21,7 +55,7 @@ export function filtersFromParams(params) {
     happyfood: read("happyfood"),
     happydrinks: read("happydrinks"),
     laurensFavorite: read("laurensFavorite"),
-    price: read("price"),
+    price: readPriceParam(params),
     waterfront: read("waterfront"),
     bar: read("bar"),
     happyhour: read("happyhour"),
@@ -40,7 +74,10 @@ export function matches(record, filters) {
     const cuisines = (record.cuisines || []).map((cuisine) => cuisine.toLowerCase());
     if (!cuisines.includes(want)) return false;
   }
-  if (filters.price && record.price !== filters.price) return false;
+  if (filters.price) {
+    const want = new Set(normalizePriceList(filters.price).split(",").filter(Boolean));
+    if (!want.has(record.price)) return false;
+  }
   if (filters.outdoor === "yes" && !record.outdoor) return false;
   if (filters.waterfront === "yes" && !record.waterfront) return false;
   if (filters.bar === "yes" && !record.bar) return false;
@@ -175,7 +212,7 @@ export function describeFilters(filters, areaNames, emptyLabel = "Restaurants on
   if (filters.meal) parts.push(filters.meal);
   if (filters.cuisine) parts.push(filters.cuisine);
   if (filters.q) parts.push(`“${filters.q}”`);
-  if (filters.price) parts.push(filters.price);
+  if (filters.price) parts.push(normalizePriceList(filters.price).split(",").filter(Boolean).join(", "));
   if (filters.outdoor === "yes") parts.push("Outdoor dining");
   if (filters.waterfront === "yes") parts.push("Waterfront");
   if (filters.bar === "yes") parts.push("Bar Scene");
@@ -226,10 +263,23 @@ function readAreaNames() {
   }
 }
 
+function namedFields(field) {
+  if (!field) return [];
+  if (typeof field.length === "number" && !field.tagName) return [...field];
+  return [field];
+}
+
 function formFilters(form) {
   const data = new FormData(form);
   const params = new URLSearchParams();
   for (const key of FILTER_KEYS) {
+    if (key === "price") {
+      for (const value of data.getAll(key)) {
+        const trimmed = value.toString().trim();
+        if (trimmed) params.append(key, trimmed);
+      }
+      continue;
+    }
     const value = (data.get(key) || "").toString().trim();
     if (value) params.set(key, value);
   }
@@ -240,8 +290,18 @@ function writeForm(form, filters) {
   for (const key of FILTER_KEYS) {
     const field = form.elements.namedItem(key);
     if (!field) continue;
-    if (field.type === "checkbox") field.checked = filters[key] === "yes";
-    else field.value = filters[key] || "";
+    const fields = namedFields(field);
+    if (key === "price" && fields.some((item) => item.type === "checkbox")) {
+      const selected = new Set(normalizePriceList(filters.price).split(",").filter(Boolean));
+      for (const item of fields) {
+        if (item.type === "checkbox") item.checked = selected.has(item.value);
+      }
+      continue;
+    }
+    const single = fields[0];
+    if (!single) continue;
+    if (single.type === "checkbox") single.checked = filters[key] === "yes";
+    else single.value = filters[key] || "";
   }
 }
 
@@ -279,7 +339,11 @@ function setChipPressed(chip, pressed) {
 function chipIsSelected(chip, filters) {
   const current = (filters[chip.dataset.param] || "").trim();
   if (!current) return false;
-  return current.toLowerCase() === (chip.dataset.value || "yes").toLowerCase();
+  const want = (chip.dataset.value || "yes").toLowerCase();
+  if (chip.dataset.param === "price") {
+    return normalizePriceList(current).split(",").some((item) => item.toLowerCase() === want);
+  }
+  return current.toLowerCase() === want;
 }
 
 function syncChipFields(form) {
@@ -287,13 +351,20 @@ function syncChipFields(form) {
     input.disabled = true;
     input.value = "";
   });
+  const chosen = new Map();
   form.querySelectorAll("[data-hero-chip]").forEach((chip) => {
     if (chip.hidden || chip.getAttribute("aria-pressed") !== "true") return;
-    const input = form.querySelector(`[data-hero-field="${chip.dataset.param}"]`);
-    if (!input) return;
-    input.disabled = false;
-    input.value = chip.dataset.value || "yes";
+    const param = chip.dataset.param;
+    if (!param) return;
+    if (!chosen.has(param)) chosen.set(param, []);
+    chosen.get(param).push(chip.dataset.value || "yes");
   });
+  for (const [param, values] of chosen) {
+    const input = form.querySelector(`[data-hero-field="${param}"]`);
+    if (!input || !values.length) continue;
+    input.disabled = false;
+    input.value = param === "price" ? normalizePriceList(values) : values[0];
+  }
 }
 
 function morePanel(form) {
@@ -341,7 +412,8 @@ function bindFilterChips(form, onChange) {
     chip.addEventListener("click", () => {
       const next = chip.getAttribute("aria-pressed") !== "true";
       const group = chip.dataset.group;
-      if (group && next) {
+      // Town, meal, and cuisine stay single-select. Price toggles on its own.
+      if (group && chip.dataset.param !== "price" && next) {
         form.querySelectorAll(`[data-group="${group}"]`).forEach((other) => setChipPressed(other, false));
       }
       setChipPressed(chip, next);
