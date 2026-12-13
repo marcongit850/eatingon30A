@@ -133,7 +133,18 @@ check(
     and ">Any price</option>" not in directory,
     "directory price filter should be chips",
 )
-check('id="price"' in map_page and ">Any price</option>" in map_page, "map should offer a price filter")
+map_price = map_page.split('id="price"', 1)[1].split("</form>", 1)[0] if 'id="price"' in map_page else ""
+check(
+    'name="price" value="$"' in map_price
+    and 'name="price" value="$$"' in map_price
+    and 'name="price" value="$$$"' in map_price
+    and 'type="checkbox"' in map_price
+    and "<select" not in map_price
+    and ">Any price</option>" not in map_page,
+    "map price filter should be checkboxes so more than one level can be on",
+)
+check("getAll" in directory and "split(',')" in directory, "directory chips should restore every selected price from the URL")
+check('dataset.param !== "price"' in site_js, "price chips should toggle without clearing the other prices")
 check('data-filter-flag="waterfront" hidden' not in directory and 'data-filter-flag="bar" hidden' not in directory, "tagged flags should stay visible on the directory")
 for name, label in (
     ("happyhour", "Happy hour"),

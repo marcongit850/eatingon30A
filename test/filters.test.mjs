@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { FEATURED_ROTATE_MS, describeFilters, documentTitle, featuredAutoRotate, featuredIndex, filtersAreActive, filtersFromParams, mapListCard, markerPopup, matches, monogram, spreadOverlaps, stepFeatured, viewHref } from "../site.js";
+import { FEATURED_ROTATE_MS, describeFilters, documentTitle, featuredAutoRotate, featuredIndex, filtersAreActive, filtersFromParams, mapListCard, markerPopup, matches, monogram, normalizePriceList, spreadOverlaps, stepFeatured, viewHref } from "../site.js";
 
 const restaurants = JSON.parse(readFileSync(new URL("../data/restaurants.json", import.meta.url), "utf8"));
 
@@ -102,6 +102,46 @@ test("price, waterfront, bar, and happy hour query params filter the directory",
   assert.ok(neither.length > 0);
   assert.equal(matches(neither[0], { ...blank, happyhour: "yes" }), false);
   assert.equal(describeFilters({ ...blank, happyhour: "yes", waterfront: "yes", bar: "yes", price: "$$" }, {}), "$$ · Waterfront · Bar Scene · Happy hour");
+});
+
+test("price filter matches any selected level and ignores an empty selection", () => {
+  const single = filtersFromParams(new URLSearchParams("price=$$"));
+  assert.equal(single.price, "$$");
+  const doubles = restaurants.filter((item) => item.price === "$$");
+  assert.ok(doubles.length > 0);
+  assert.equal(restaurants.filter((item) => matches(item, { ...blank, ...single })).length, doubles.length);
+
+  const combined = filtersFromParams(new URLSearchParams("price=$,$$"));
+  assert.equal(combined.price, "$,$$");
+  const either = restaurants.filter((item) => item.price === "$" || item.price === "$$");
+  const shown = restaurants.filter((item) => matches(item, { ...blank, ...combined }));
+  assert.equal(shown.length, either.length);
+  assert.ok(shown.every((item) => item.price === "$" || item.price === "$$"));
+  assert.ok(shown.length < restaurants.length);
+
+  const repeated = filtersFromParams(new URLSearchParams("price=$&price=$$$"));
+  assert.equal(repeated.price, "$,$$$");
+  const repeatedRows = restaurants.filter((item) => matches(item, { ...blank, ...repeated }));
+  assert.ok(repeatedRows.length > 0);
+  assert.ok(repeatedRows.every((item) => item.price === "$" || item.price === "$$$"));
+
+  assert.equal(normalizePriceList(["$$$", "$", "$"]), "$,$$$");
+  assert.equal(filtersFromParams(new URLSearchParams("price=")).price, "");
+  assert.equal(restaurants.filter((item) => matches(item, blank)).length, restaurants.length);
+
+  const withTown = filtersFromParams(new URLSearchParams("price=$,$$&area=seaside&meal=Dinner"));
+  const townRows = restaurants.filter((item) => matches(item, { ...blank, ...withTown }));
+  assert.ok(townRows.length > 0);
+  assert.ok(townRows.every((item) => item.areaSlug === "seaside" && item.meals.includes("Dinner") && (item.price === "$" || item.price === "$$")));
+  assert.ok(townRows.length < shown.length);
+
+  assert.equal(describeFilters({ ...blank, price: "$,$$" }, {}), "$, $$");
+  assert.equal(describeFilters({ ...blank, price: "$$" }, { seaside: "Seaside" }), "$$");
+  assert.equal(
+    viewHref("/restaurants/", { ...blank, meal: "Dinner", price: "$,$$" }),
+    "/restaurants/?meal=Dinner&price=%24%2C%24%24",
+  );
+  assert.equal(viewHref("/map/", { ...blank, price: "$$" }), "/map/?price=%24%24");
 });
 
 test("Lauren’s Favorites keeps only the six tagged restaurants", () => {

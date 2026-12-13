@@ -2131,10 +2131,16 @@ def filter_form(areas: list[dict], cuisines: list[str], restaurants: list[dict])
     for cuisine in cuisines:
         cuisine_options.append(f'<option value="{e(cuisine)}">{e(cuisine)}</option>')
     used_prices = {restaurant["price"] for restaurant in restaurants if restaurant["price"]}
-    price_options = ['<option value="">Any price</option>']
+    price_boxes = []
     for price in ("$", "$$", "$$$", "$$$$"):
         if price in used_prices:
-            price_options.append(f'<option value="{e(price)}">{e(price)}</option>')
+            price_boxes.append(
+                f'<label class="check"><input type="checkbox" name="price" value="{e(price)}">{e(price)}</label>'
+            )
+    price_field = (
+        '<div class="field" id="price"><span>Price</span>'
+        f'<div class="checks" role="group" aria-label="Price">{"".join(price_boxes)}</div></div>'
+    )
     waterfront_count = sum(1 for restaurant in restaurants if restaurant["waterfront"])
     bar_count = sum(1 for restaurant in restaurants if restaurant["bar"])
     checks = [
@@ -2156,7 +2162,7 @@ def filter_form(areas: list[dict], cuisines: list[str], restaurants: list[dict])
         f'<label class="field"><span>Town</span><select id="area" name="area">{"".join(area_options)}</select></label>'
         f'<label class="field"><span>Meal</span><select id="meal" name="meal">{"".join(meal_options)}</select></label>'
         f'<label class="field"><span>Cuisine</span><select id="cuisine" name="cuisine">{"".join(cuisine_options)}</select></label>'
-        f'<label class="field"><span>Price</span><select id="price" name="price">{"".join(price_options)}</select></label>'
+        f"{price_field}"
         f'<div class="checks">{"".join(checks)}</div>'
         '<div class="filter-actions"><button type="submit">Apply</button><a class="clear" href="/restaurants/">Clear</a></div>'
         "</form>"
@@ -2462,10 +2468,12 @@ def chip_filter_form(areas: list[dict], cuisines: list[str], restaurants: list[d
         "var p=new URLSearchParams(location.search);"
         "var chips=root.querySelectorAll('[data-hero-chip]');"
         "for(var i=0;i<chips.length;i++){var c=chips[i];"
-        "var raw=p.get(c.getAttribute('data-param'));"
-        "var v=raw?raw.trim().toLowerCase():'';"
+        "var parts=p.getAll(c.getAttribute('data-param'));"
+        "var chosen=[];"
+        "for(var j=0;j<parts.length;j++){var bits=parts[j].split(',');"
+        "for(var k=0;k<bits.length;k++){var bit=bits[k].trim().toLowerCase();if(bit)chosen.push(bit);}}"
         "var want=(c.getAttribute('data-value')||'yes').toLowerCase();"
-        "if(v&&v===want)c.setAttribute('aria-pressed','true');}"
+        "if(chosen.indexOf(want)>=0)c.setAttribute('aria-pressed','true');}"
         "var q=root.querySelector('input[name=\"q\"]');"
         "if(q){var query=p.get('q');if(query)q.value=query;}"
         "var panel=document.getElementById('filters-more-panel');"
