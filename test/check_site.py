@@ -227,7 +227,7 @@ check('aria-pressed="false"' in home and 'data-hero-chip' in home, "homepage chi
 check('data-hero-flag="waterfront"' in home and 'data-hero-flag="waterfront" hidden' not in home, "Waterfront chip should show once listings are tagged")
 check('data-hero-flag="bar"' in home and 'data-hero-flag="bar" hidden' not in home, "Bar Scene chip should show once listings are tagged")
 check(">Bar Scene</span>" in home and ">Waterfront</span>" in home, "homepage should name Waterfront and Bar Scene")
-check(sum(1 for item in restaurants if item.get("waterfront") is True) == 13, "public catalog should tag 13 waterfront restaurants")
+check(sum(1 for item in restaurants if item.get("waterfront") is True) == 12, "public catalog should tag 12 waterfront restaurants")
 check(sum(1 for item in restaurants if item.get("bar") is True) == 28, "public catalog should tag 28 bar scene restaurants")
 check(all(item.get("waterfront") in {True, False} and item.get("bar") in {True, False} for item in restaurants), "every public restaurant should carry waterfront and bar")
 

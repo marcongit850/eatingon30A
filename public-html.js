@@ -94,8 +94,8 @@ function photoAlt(listing) {
 
 const PAGE_SEO = {
   "louis-louis": {
-    title: "Louis Louis Santa Rosa Beach: Waterfront Seafood and Hours",
-    description: "Waterfront dinner on Mussett Bayou from the Red Bar's sister restaurant. Blackened grouper, crab cakes, live music, open daily 4:30 to 9pm.",
+    title: "Louis Louis Santa Rosa Beach: Seafood and Hours",
+    description: "Dinner on Mussett Bayou from the Red Bar's sister restaurant. Blackened grouper, crab cakes, live music, open daily 4:30 to 9pm.",
   },
   "tahona-tacos-and-tequileria-rosemary-beach": {
     title: "Tahona Tacos and Tequileria, Rosemary Beach: Hours and Walk-Ins Welcome",

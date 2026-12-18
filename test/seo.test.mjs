@@ -214,7 +214,7 @@ assert.match(restaurant.image, /\/images\/restaurants\/o-ku-alys-beach\/01\.jpg$
 assert.match(profileHtml, /<title>O-Ku, Alys Beach: Hours and Reservations<\/title>/);
 assert.match(profileHtml, /width="\d+"/);
 assert.match(profileHtml, /<img[^>]+loading="eager"/);
-assert.match(read("restaurants/louis-louis/index.html"), /<title>Louis Louis Santa Rosa Beach: Waterfront Seafood and Hours<\/title>/);
+assert.match(read("restaurants/louis-louis/index.html"), /<title>Louis Louis Santa Rosa Beach: Seafood and Hours<\/title>/);
 assert.match(read("restaurants/the-donut-hole-inlet-beach/index.html"), /<title>The Donut Hole Inlet Beach: Hours and Breakfast on 30A<\/title>/);
 assert.match(read("restaurants/the-donut-hole-inlet-beach/index.html"), /<meta name="description" content="Planning breakfast at The Donut Hole in Inlet Beach\? Hours, location and tips for beating the line on 30A\.">/);
 assert.match(read("restaurants/the-donut-hole-inlet-beach/index.html"), /<h1>The Donut Hole Inlet Beach<\/h1>/);
@@ -282,7 +282,7 @@ assert.match(read("restaurants/cajun-corner-sports-bar-and-grill/index.html"), /
 const restaurants = JSON.parse(read("data/restaurants.json"));
 const specialListingTitles = new Set([
   "The Donut Hole Inlet Beach: Hours and Breakfast on 30A",
-  "Louis Louis Santa Rosa Beach: Waterfront Seafood and Hours",
+  "Louis Louis Santa Rosa Beach: Seafood and Hours",
   "Tahona Tacos and Tequileria, Rosemary Beach: Hours and Walk-Ins Welcome",
 ]);
 const listingEndings = /^(?:Hours and Breakfast|Breakfast|Hours and Walk-Ins Welcome|Walk-Ins Welcome|Walk-Ins|Hours and Reservations|Reservations|Hours)$/;

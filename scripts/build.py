@@ -138,9 +138,9 @@ PAGE_SEO: dict[str, dict[str, str]] = {
         ),
     },
     "louis-louis": {
-        "title": "Louis Louis Santa Rosa Beach: Waterfront Seafood and Hours",
+        "title": "Louis Louis Santa Rosa Beach: Seafood and Hours",
         "description": (
-            "Waterfront dinner on Mussett Bayou from the Red Bar's sister restaurant. "
+            "Dinner on Mussett Bayou from the Red Bar's sister restaurant. "
             "Blackened grouper, crab cakes, live music, open daily 4:30 to 9pm."
         ),
     },
@@ -3294,7 +3294,7 @@ def require_meta(title: str, description: str, *, manual: bool = False) -> None:
 
 def restaurant_needs_30a(description: str) -> bool:
     """Louis Louis uses the approved brief copy, which names the bayou instead of 30A."""
-    return not description.startswith("Waterfront dinner on Mussett Bayou")
+    return not description.startswith("Dinner on Mussett Bayou")
 
 
 def or_list(items: list[str]) -> str:
