@@ -4909,7 +4909,7 @@
     ],
     "category": "Restaurant",
     "outdoor": true,
-    "waterfront": true,
+    "waterfront": false,
     "bar": true,
     "kids": false,
     "music": true,
