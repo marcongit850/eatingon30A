@@ -5139,6 +5139,7 @@ def build_sitemap(restaurants: list[dict], areas: list[dict], guides: list[dict]
         [
             ("/about/", ""),
             ("/contact/", ""),
+            ("/accessibility/", ""),
             ("/list-your-restaurant/", ""),
         ]
     )
