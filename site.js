@@ -642,7 +642,10 @@ function bootMap() {
     const visible = spreadOverlaps(restaurants.filter((item) => matches(item, filters)));
     const bounds = [];
     for (const item of visible) {
-      const marker = L.marker([item.pinLat, item.pinLng], { icon }).addTo(map);
+      const name = item.name || "Restaurant";
+      const marker = L.marker([item.pinLat, item.pinLng], { icon, title: name, alt: name }).addTo(map);
+      const el = marker.getElement();
+      if (el) el.setAttribute("aria-label", name);
       marker.bindPopup(markerPopup(item), { maxWidth: 280 });
       markers.push(marker);
       bounds.push([item.pinLat, item.pinLng]);
@@ -716,9 +719,13 @@ function bootDetailMap() {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
   const icon = restaurantPin();
-  L.marker([lat, lng], { icon }).addTo(map).bindPopup(markerPopup({
+  const name = node.dataset.name || "Restaurant";
+  const marker = L.marker([lat, lng], { icon, title: name, alt: name }).addTo(map);
+  const el = marker.getElement();
+  if (el) el.setAttribute("aria-label", name);
+  marker.bindPopup(markerPopup({
     slug: node.dataset.slug || "",
-    name: node.dataset.name || "Restaurant",
+    name,
     area: node.dataset.area || "",
     address: node.dataset.address || "",
     image: node.dataset.image || "",
